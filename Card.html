@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Churchill Class Cards</title>
+<style>
+:root{
+  --bg:#000;
+  --card-bg:linear-gradient(180deg,rgba(255,0,0,0.08),rgba(0,0,0,0.4));
+  --accent1:#ff1a1a;
+  --accent2:#b30000;
+  --glow:0 8px 30px rgba(255,0,0,0.25);
+  --glass-border:1px solid rgba(255,255,255,0.05);
+}
+body{
+  margin:0;
+  background:linear-gradient(160deg,#2a0000,#000);
+  font-family:Inter,sans-serif;
+  color:#fff;
+  padding:32px;
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ff1a1a,#b30000);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#000;box-shadow:var(--glow)}
+.h1{font-size:22px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;width:100%}
+.search,.select{
+  background:transparent;
+  border:var(--glass-border);
+  padding:10px 12px;
+  border-radius:10px;
+  color:#fff;
+  outline:none;
+  flex:1;
+  min-width:120px;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.card{
+  border-radius:14px;
+  padding:14px;
+  background:var(--card-bg);
+  border:1px solid rgba(255,255,255,0.05);
+  backdrop-filter:blur(6px);
+  cursor:pointer;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.card:hover{transform:translateY(-8px);box-shadow:var(--glow)}
+.avatar{
+  width:70px;height:70px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,0,0,0.25),rgba(0,0,0,0.4));
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:900;
+}
+.stats{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.label{width:68px;font-size:13px}
+.bar{flex:1;height:10px;border-radius:999px;background:rgba(255,0,0,0.15);overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.fill.strength{background:#ff4747}
+.fill.intel{background:#ffb3b3}
+.fill.humor{background:#ff6e6e}
+.fill.pop{background:#ff1a1a}
+.fill.vio{background: #ffffff;}
+.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;flex-wrap:wrap;gap:6px}
+.view-btn{
+  background:linear-gradient(90deg,#ff1a1a,#b30000);
+  border:none;color:#000;font-weight:700;padding:8px 10px;border-radius:10px;
+}
+.random-btn{
+  background:transparent;
+  border:var(--glass-border);
+  padding:8px 10px;
+  border-radius:10px;
+  color:#fff;
+}
+.modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);
+  padding:16px;
+}
+.modal-card{
+  width:100%;
+  max-width:900px;
+  background:linear-gradient(180deg,rgba(0,0,0,0.7),rgba(60,0,0,0.6));
+  border-radius:14px;padding:20px;display:grid;grid-template-columns:260px 1fr;gap:20px;
+  border:1px solid rgba(255,0,0,0.15);
+}
+.modal-avatar{
+  width:100%;height:220px;border-radius:14px;
+  background:linear-gradient(135deg,#ff1a1a,#b30000);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;font-weight:900;color:#000;
+}
+.close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.special{
+  margin-top:12px;padding:12px;border-radius:12px;
+  background:rgba(255,0,0,0.15);
+  border:1px solid rgba(255,255,255,0.05);
+  font-weight:700;
+}
+
+@media (max-width:768px){
+  .header{flex-direction:column;align-items:flex-start}
+  .title{flex-direction:row;gap:10px;margin-bottom:12px}
+  .h1{font-size:20px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .avatar{width:60px;height:60px;font-size:18px}
+  .modal-card{grid-template-columns:1fr;gap:16px}
+  .modal-avatar{height:180px;font-size:40px}
+  .card-footer{flex-direction:column;align-items:flex-start}
+  .view-btn,.random-btn{width:100%;text-align:center}
+}
+@media (max-width:480px){
+  body{padding:16px}
+  .search,.select{padding:8px 10px;font-size:14px}
+  .avatar{width:50px;height:50px;font-size:16px}
+  .h1{font-size:18px}
+  .card-footer{font-size:11px}
+  .modal-avatar{height:140px;font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="title">
+    <div class="logo">C</div>
+    <div>
+      <div class="h1">Churchill Class Roster</div>
+      <div style="opacity:.7;font-size:13px">Exclusive Fortnite-style character cards</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input id="search" class="search" placeholder="Search name or role" />
+    <select id="filter" class="select">
+      <option value="all">All</option>
+      <option value="Class Rep">Class Rep</option>
+      <option value="Ballers">Ballers</option>
+      <option value="Tech">Tech</option>
+      <option value="Artist">Artist</option>
+    </select>
+    <button id="rand" class="random-btn">Random</button>
+  </div>
+</header>
+
+<section id="grid" class="grid"></section>
+
+<div id="modal" class="modal">
+  <div class="modal-card">
+    <div class="modal-avatar" id="mavatar"></div>
+    <div>
+      <div style="display:flex;justify-content:space-between">
+        <div>
+          <h2 id="mname"></h2>
+          <div id="mrole" style="opacity:.8"></div>
+        </div>
+        <button id="close" class="close">✕</button>
+      </div>
+
+      <p id="mdesc" style="opacity:.85;margin-top:10px"></p>
+
+      <div style="margin-top:12px" id="abilityBox" class="special"></div>
+
+      <div style="margin-top:20px">
+        <div>Strength</div><div class="bar"><div id="mls" class="fill strength"></div></div>
+        <div>Intelligence</div><div class="bar"><div id="mli" class="fill intel"></div></div>
+        <div>Humor</div><div class="bar"><div id="mlh" class="fill humor"></div></div>
+        <div>Popularity</div><div class="bar"><div id="mlp" class="fill pop"></div></div>
+        <div>Violence</div><div class="bar"><div id="mlv" class="fill vio"></div></div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const data=[
+  {id:1,name:'Femi',role:'Anime Geek',desc:'The one with the copy magic.',strength:82,intel:60,humor:25,pop:50,vio:60,ability:'Mimic Mode'},
+  {id:2,name:'Adil',role:'Ballers',desc:'The quiet mastermind who solves problems before anyone even notices there’s one.',strength:85,intel:90,humor:30,pop:80,vio:0,ability:'Brain & Brawn'},
+  {id:3,name:'Samuel',role:'Tech',desc:'The fixer who makes anything digital work.',strength:20,intel:75,humor:90,pop:40,vio:40,ability:'Code Burst'},
+  {id:4,name:'Tomiwa',role:'Sport',desc:'The chill player who takes his time but always shows up.',strength:15,intel:35,humor:-100,pop:50,vio:5,ability:'Lagging Shadow'},
+  {id:5,name:'Wisdom',role:'Artist',desc:'Performs at events and brings life to the stage.',strength:75,intel:70,humor:85,pop:90,vio:20,ability:'Harmony Wave'},
+  {id:6,name:'Francesca',role:'Artist',desc:'The voice that turns any moment into a stage.',strength:10,intel:65,humor:30,pop:60,vio:20,ability:'Stage Flame'},
+  {id:7,name:'Jeremiah',role:'Anime Geek',desc:'The calm mystery everyone can’t help noticing.',strength:60,intel:65,humor:20,pop:40,vio:20,ability:'Mystic Calm'},
+  {id:8,name:'Muazom',role:'Tech',desc:'The tech-minded strategist who stays sharp, calm, and always in control.',strength:15,intel:65,humor:60,pop:10,vio:100,ability:'Code Surge'},
+  {id:9,name:'Precious',role:'Artist',desc:'The creative brain who built Loverse and always thinks two steps ahead',strength:60,intel:80,humor:50,pop:80,vio:50,ability:'Stage Flame'},
+  {id:10,name:'Bukumi',role:'Gamer',desc:'The bright, cool mind who always brings steady energy to the room.',strength:40,intel:80,humor:20,pop:40,vio:0,ability:'Energy Pulse'},
+  {id:11,name:'Biola',role:'Artist',desc:'The confident standout with a presence everyone notices instantly.',strength:10,intel:70,humor:50,pop:70,vio:20,ability:'Spotlight Aura'},
+  {id:12,name:'Subomi',role:'Artist',desc:'The fun, social spark everyone wants around.',strength:70,intel:60,humor:80,pop:95,vio:60,ability:'Social Spark'},
+  {id:13,name:'Will',role:'Gamer',desc:'The charming guy who lights up every room and turns heads effortlessly.',strength:55,intel:70,humor:40,pop:100,vio:40,ability:'Charm Strike'},
+  {id:14,name:'Grace',role:'Artist',desc:'The fearless one who stands her ground and speaks her mind.',strength:90,intel:70,humor:50,pop:60,vio:90,ability:'Fearless Stand'},
+  {id:15,name:'Joan',role:'Artist',desc:'The thoughtful one who keeps to herself but notices everything.',strength:60,intel:70,humor:0,pop:0,vio:0,ability:'Silent Observer'},
+  {id:16,name:'Godiva',role:'Artist',desc:'The quiet, friendly presence who brings peace to any group.',strength:10,intel:65,humor:20,pop:50,vio:0,ability:'Peace Wave'},
+  {id:17,name:'Peter',role:'Artist',desc:'The ambitious one always chasing the next big win.',strength:70,intel:60,humor:20,pop:40,vio:70,ability:'Ambition Burst'},
+  {id:18,name:'Ike',role:'',desc:'The go-getter focused on success and opportunities..',strength:75,intel:60,humor:80,pop:90,vio:60,ability:'Opportunity Strike'},
+  {id:19,name:'Princess',role:'Artist',desc:'The calm, quiet one who blends in and gets along with everyone.',strength:80,intel:65,humor:40,pop:50,vio:20,ability:'Blend & Flow'},
+  {id:20,name:'Godwin',role:'SPort',desc:'The athletic go-getter always chasing wins on and off the field.',strength:100,intel:65,humor:50,pop:70,vio:10,ability:'Field Dominate'},
+  {id:21,name:'Joy',role:'Artist',desc:'The small but fearless one who never backs down.',strength:80,intel:80,humor:50,pop:90,vio:30,ability:'Tiny Titan'},
+  {id:22,name:'Nmesoma',role:'Sport',desc:'The competitive one who dominates both screens and the field.',strength:75,intel:70,humor:60,pop:70,vio:30,ability:'Dual Force'},
+  {id:23,name:'Okoro',role:'Gamer',desc:'Performs at events and brings life to the stage.',strength:80,intel:60,humor:40,pop:90,vio:30,ability:'Stage Flame'},
+]
+
+const grid=document.getElementById('grid')
+const search=document.getElementById('search')
+const filter=document.getElementById('filter')
+const modal=document.getElementById('modal')
+const close=document.getElementById('close')
+
+function pct(v){return Math.max(5,Math.min(100,v))+'%'}
+
+function card(ch){
+  const el=document.createElement('div')
+  el.className='card'
+  el.innerHTML=`
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="avatar">${ch.name.charAt(0)}</div>
+      <div><div style="font-weight:700">${ch.name}</div><div style="opacity:.7">${ch.role}</div></div>
+    </div>
+    <div class="stats">
+      <div style="display:flex"><div class="label">STR</div><div class="bar"><div class="fill strength" style="width:${pct(ch.strength)}"></div></div></div>
+      <div style="display:flex"><div class="label">INT</div><div class="bar"><div class="fill intel" style="width:${pct(ch.intel)}"></div></div></div>
+      <div style="display:flex"><div class="label">HUM</div><div class="bar"><div class="fill humor" style="width:${pct(ch.humor)}"></div></div></div>
+      <div style="display:flex"><div class="label">POP</div><div class="bar"><div class="fill pop" style="width:${pct(ch.pop)}"></div></div></div>
+      <div style="display:flex"><div class="label">VIO</div><div class="bar"><div class="fill vio" style="width:${pct(ch.vio)}"></div></div></div>
+    </div>
+    <div class="card-footer">
+      <button class="view-btn" data-id="${ch.id}">View</button>
+      <div>SP: ${ch.ability}</div>
+    </div>
+  `
+  grid.appendChild(el)
+}
+
+function render(list){
+  grid.innerHTML=''
+  list.forEach(card)
+}
+
+function openModal(id){
+  const c=data.find(x=>x.id===id)
+  if(!c) return
+  document.getElementById('mavatar').textContent=c.name.charAt(0)
+  document.getElementById('mname').textContent=c.name
+  document.getElementById('mrole').textContent=c.role
+  document.getElementById('mdesc').textContent=c.desc
+  document.getElementById('abilityBox').textContent='Special Move: '+c.ability
+  document.getElementById('mls').style.width=pct(c.strength)
+  document.getElementById('mli').style.width=pct(c.intel)
+  document.getElementById('mlh').style.width=pct(c.humor)
+  document.getElementById('mlp').style.width=pct(c.pop)
+  document.getElementById('mlv').style.width=pct(c.vio)
+  modal.style.display='flex'
+}
+
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]')
+  if(b) openModal(parseInt(b.dataset.id))
+})
+
+close.onclick=()=>modal.style.display='none'
+modal.onclick=e=>{if(e.target===modal) modal.style.display='none'}
+
+search.oninput=applyFilters
+filter.onchange=applyFilters
+
+function applyFilters(){
+  const q=search.value.toLowerCase()
+  const f=filter.value
+  const out=data.filter(x=>{
+    if(f!=='all' && x.role!==f) return false
+    return x.name.toLowerCase().includes(q) || x.role.toLowerCase().includes(q)
+  })
+  render(out)
+}
+
+document.getElementById('rand').onclick=()=>{
+  const i=Math.floor(Math.random()*data.length)
+  openModal(data[i].id)
+}
+
+render(data)
+</script>
+</body>
+</html>
